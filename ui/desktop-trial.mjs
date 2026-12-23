@@ -33,7 +33,7 @@ export function isTargetAreaErrorMessage(message) {
 }
 
 export function permissionRecoverySteps(platform, detail = '', isEn = en) {
-  const extra = detail ? (isEn ? ` (${detail})` : `（${detail}）`) : ''
+  const extra = detail ? (isEn ? ` (${t(detail)})` : `（${detail}）`) : ''
   if (platform === 'darwin') {
     return isEn
       ? `Grant Accessibility (and Screen Recording for visual verification) in System Settings → Privacy & Security, then restart or recheck${extra}. You can keep using Dry-run mode or switch to the offline practice canvas right away.`
