@@ -360,6 +360,10 @@ const translations = {
     'Emergency stop cannot be guaranteed on this Wayland session; downgraded to view and guide-only mode.',
   'Wayland Portal 授权已撤销或连接已断开，已停止采集与输入':
     'Wayland Portal authorization was revoked or disconnected; capture and input have stopped.',
+  'Wayland Portal 授权的屏幕与所选区域或显示器不一致，请重新选择':
+    'Choose the same monitor in Open Skydive and the system sharing dialog. Share the whole monitor there, even for a cropped area.',
+  'Wayland Portal 未授予指针控制权限，已降级为仅查看与标注（Guide-only）模式':
+    'Pointer access was not granted. Guide only is active.',
   '请让 Open Skydive 与目标应用使用相同的权限级别。': 'Run Open Skydive and the target app at the same privilege level.',
   辅助功能: 'Accessibility',
   屏幕录制: 'Screen Recording',

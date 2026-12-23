@@ -516,6 +516,12 @@ export function createLaunch({ call, connected, settings, practice, micDevice, g
           ? caps.linuxSession?.wayland
             ? caps.linuxSession.portalDisabled
               ? t('Wayland Portal 已通过 SKYDIVE_WAYLAND_PORTAL=0 关闭。请取消该环境变量或切换至 X11 会话；练习画布仍可用。')
+              : caps.linuxSession.canRequestStop
+                ? pick(
+                    'For mouse control, turn off Guide only and confirm the system stop shortcut. Share the same monitor here and in the system dialog. Local scroll commands use the center of the shared area. Typing is unavailable.',
+                    '如需鼠标控制，请关闭仅标注模式并确认系统停止快捷键。在此处与系统对话框中选择同一显示器。本地滚动命令使用共享区域中心。不支持键盘输入。',
+                    'Para controlar el ratón, desactiva Solo guía y confirma el atajo de parada. Elige el mismo monitor en ambos diálogos. El desplazamiento local usa el centro del área. No se admite escritura.',
+                  )
               : caps.linuxSession.emergencyStop
                 ? t('Wayland 指针操作会移动系统光标，无法自动归位，键盘输入已禁用。')
                 : t('Wayland 未确认全局停止快捷键，仅申请屏幕共享用于标注，不申请鼠标或键盘权限。')
@@ -1526,7 +1532,7 @@ export function createLaunch({ call, connected, settings, practice, micDevice, g
         : `整个${screenName}`
     $('launchGuideRow').hidden = !canGuide
     const wayland = caps.linuxSession?.wayland
-    const guideRequired = wayland && !caps.linuxSession.emergencyStop
+    const guideRequired = wayland && !caps.linuxSession.emergencyStop && !caps.linuxSession.canRequestStop
     if (!canGuide) $('launchGuide').checked = false
     else if (guideRequired) $('launchGuide').checked = true
     const guideEnabled = canGuide && $('launchGuide').checked
