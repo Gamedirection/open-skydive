@@ -2158,6 +2158,25 @@ function fitLaunchPanel() {
     call('layout', document.querySelector('.launchPane').offsetHeight + document.querySelector('header').offsetHeight + 2)
 }
 
+const appearance = $('appearance')
+function applyAppearance(value) {
+  appearance.value = value === 'dark' || value === 'light' ? value : 'system'
+  document.documentElement.dataset.appearance = appearance.value
+}
+try {
+  applyAppearance(localStorage.getItem('appearance'))
+} catch {
+  applyAppearance('system')
+}
+appearance.onchange = () => {
+  applyAppearance(appearance.value)
+  try {
+    localStorage.setItem('appearance', appearance.value)
+  } catch {
+    // The offline demo can run with browser storage disabled.
+  }
+}
+
 localize()
 icons()
 const studio = installStudio({

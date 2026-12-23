@@ -4,6 +4,8 @@
 
 > This guide covers [Open Skydive v0.6.4](../README.md#download). Practice offline first, then choose which display or region to share.
 
+Choose **Settings → Appearance** to switch between **Light** and **Dark**. The default **System** follows your desktop theme. Changes apply immediately and are saved on this device.
+
 ## 1. Try the offline practice canvas (no key or permissions)
 
 Launch **Open Skydive** and click **Try the demo**. Watch the canvas change colors, rename the poster to Golden Hour and circle the favorite button. Choose **Open practice canvas** to try your own commands. For in-page exercises only, download the [latest standalone HTML](https://github.com/Valen-Team/open-skydive/releases/latest/download/open-skydive.html) and open it in your browser.
