@@ -319,6 +319,7 @@ export function createLaunch({ call, connected, settings, practice, micDevice, g
     provider = 'openai',
     switching = false,
     compact = false,
+    waylandPointerRequested = false,
     micCheck,
     busy = false,
     confirmedKeyProvider = null,
@@ -1534,7 +1535,7 @@ export function createLaunch({ call, connected, settings, practice, micDevice, g
     const wayland = caps.linuxSession?.wayland
     const guideRequired = wayland && !caps.linuxSession.emergencyStop && !caps.linuxSession.canRequestStop
     if (!canGuide) $('launchGuide').checked = false
-    else if (guideRequired) $('launchGuide').checked = true
+    else if (wayland && (guideRequired || !waylandPointerRequested)) $('launchGuide').checked = true
     const guideEnabled = canGuide && $('launchGuide').checked
     const axPlatformReady =
       !!caps?.axTree?.supported && !switching && (keyMode || customMode || (ready && axSlotSupported(slot, model)))
@@ -1723,6 +1724,7 @@ export function createLaunch({ call, connected, settings, practice, micDevice, g
   }
 
   function show(visible, page = 'welcome', trialOptions) {
+    waylandPointerRequested = false
     document.body.classList.toggle('starting', visible)
     $('launchSettings').hidden = $('launch').hidden = !visible
     $('home').hidden = visible
@@ -1852,7 +1854,10 @@ export function createLaunch({ call, connected, settings, practice, micDevice, g
     }
   }
 
-  $('launchGuide').onchange = () => update()
+  $('launchGuide').onchange = () => {
+    waylandPointerRequested = Boolean(caps.linuxSession?.canRequestStop && !$('launchGuide').checked)
+    update()
+  }
   function changeLaunchScope(id, region = null) {
     selectedDisplayId = id
     launchRegion = region
@@ -2135,6 +2140,7 @@ export function createLaunch({ call, connected, settings, practice, micDevice, g
     },
     refresh(next, voiceState) {
       if (caps !== next) {
+        waylandPointerRequested = false
         $('launchGuide').checked = $('launchPrelocate').checked = $('launchAx').checked = false
         $('launchAskPolicy').value = preferredAskPolicy()
       }

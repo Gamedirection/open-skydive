@@ -426,13 +426,6 @@
         <h2 id="settingsHeading">控制设置</h2>
         <button id="closeSettings" class="icon" title="关闭设置"><i data-icon="close"></i></button>
       </div>
-      <div class="setting"><label for="appearance">外观</label>
-        <select id="appearance" autocomplete="off">
-          <option value="system">跟随系统</option>
-          <option value="light">浅色</option>
-          <option value="dark">深色</option>
-        </select>
-      </div>
       <div class="setting"><label for="target">操作范围</label>
         <select id="target"><option value="lab">练习画布</option><option value="desktop">桌面屏幕</option></select></div>
       <div class="setting" id="displayBox" hidden><label for="display">目标显示器</label>
@@ -821,15 +814,15 @@
         </div>
       </section>
     </aside>
-    <aside id="selectionPreview" hidden style="order:3;background:var(--surface);border-radius:12px;padding:12px;user-select:text">
+    <aside id="selectionPreview" hidden style="order:3;background:white;border-radius:12px;padding:12px;user-select:text">
       <button id="selectionClose" type="button" aria-label="Close" style="float:right">×</button>
       <strong id="selectionHelp"></strong>
-      <div id="selectionOriginal" dir="auto" style="white-space:pre-wrap;overflow:auto;max-height:120px;overflow-wrap:anywhere;color:var(--muted)"></div>
+      <div id="selectionOriginal" dir="auto" style="white-space:pre-wrap;overflow:auto;max-height:120px;overflow-wrap:anywhere;color:#526170"></div>
       <hr>
       <div id="selectionAnswer" dir="auto" style="white-space:pre-wrap;overflow:auto;max-height:150px;overflow-wrap:anywhere"></div>
     </aside>
     <div id="feedback" role="status" aria-live="polite" hidden>
-      <div id="activePreferences" hidden style="max-height:66px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--muted)"></div>
+      <div id="activePreferences" hidden style="max-height:66px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:#375578"></div>
       <div class="statusHead">
         <span id="indicator"></span><span id="status"></span>
         <button id="dismiss" class="icon" title="收起"><i data-icon="close"></i></button>

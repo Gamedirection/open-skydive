@@ -179,8 +179,6 @@ const primaryInstance = claimSingleInstance(app, () =>
 )
 const speech = new SpeechPool()
 const audio = new AudioCoordinator()
-let uiLanguage = 'en'
-const dialogText = (english, chinese) => uiLanguage === 'zh' ? chinese : english
 const tts = new LocalTts({
   enabled: false,
   onStart() {
@@ -928,8 +926,8 @@ async function backgroundNotes(query) {
       scope,
       async choose(labels) {
         const { response } = await dialog.showMessageBox(win, {
-          message: dialogText('Search Notes in the background · ', '后台搜索备忘录 · ') + query,
-          detail: dialogText('Only the empty search field in the selected window will be filled. Return to the original app within 10 seconds. Note contents will stay private.', '仅填写所选窗口的空搜索框。确认后请在 10 秒内回到原应用。不会读取笔记内容。'),
+          message: '后台搜索备忘录 · ' + query,
+          detail: '仅填写所选窗口的空搜索框。确认后请在 10 秒内回到原应用。不会读取笔记内容。',
           buttons: ['Cancel', ...labels], defaultId: 0, cancelId: 0, signal,
         })
         return response - 1
@@ -958,7 +956,7 @@ async function managePreferences(text) {
   const command = text.trim().replace(/^\/prefs\b/i, '').trim() || 'list'
   if (command !== 'list') {
     const { response } = await dialog.showMessageBox(win, {
-      message: command === 'recover' ? dialogText('Back up and reset the damaged preferences file for all apps?', '备份并重置所有应用的损坏偏好文件？') : active.app, detail: command + dialogText('\nPreferences are stored locally and shared with the selected model for this app’s Single mode text tasks.', '\n偏好保存在本机，并随该应用的单模型文字任务发给所选模型。'),
+      message: command === 'recover' ? '备份并重置所有应用的损坏偏好文件？' : active.app, detail: command + '\n偏好保存在本机，并随该应用的单模型文字任务发给所选模型。',
       buttons: ['Cancel', 'OK'], defaultId: 0, cancelId: 0,
     })
     if (!response) return
@@ -978,7 +976,7 @@ async function manageMcp(client) {
   if (!app.isPackaged) throw Error('请使用安装版，源码模式请运行 npm run mcp -- --print-config codex')
   if (!client) {
     const { response } = await dialog.showMessageBox(win, {
-      message: dialogText('MCP · Choose a client', 'MCP · 选择客户端'), buttons: ['Cancel', 'Codex', 'Cursor'], defaultId: 0, cancelId: 0,
+      message: 'MCP · 选择客户端', buttons: ['Cancel', 'Codex', 'Cursor'], defaultId: 0, cancelId: 0,
     })
     if (!response) return
     client = response === 1 ? 'codex' : 'cursor'
@@ -987,12 +985,12 @@ async function manageMcp(client) {
   const verb = change.remove ? 'Remove' : 'Register'
   const { response } = await dialog.showMessageBox(win, {
     message: verb + ' · Open Skydive MCP · ' + client,
-    detail: change.path + '\n\n' + change.diff + dialogText('\n\nAccess uses the desktop sharing bridge. Visual verification may send images to the configured model provider. Restart the client to apply changes.', '\n\n仅通过桌面共享桥接。视觉验证可发送图片到配置的模型服务。请重启客户端使配置生效。'),
+    detail: change.path + '\n\n' + change.diff + '\n\n仅通过桌面共享桥接。视觉验证可发送图片到配置的模型服务。请重启客户端使配置生效。',
     buttons: ['Cancel', verb], defaultId: 0, cancelId: 0,
   })
   if (response === 1) {
     change.apply()
-    await dialog.showMessageBox(win, { message: client + dialogText(' · Settings updated. Restart the client and enable the desktop bridge separately in Settings.', ' · 配置已更新，请重启客户端。桌面桥接需在设置中单独开启。') })
+    await dialog.showMessageBox(win, { message: client + ' · 配置已更新，请重启客户端。桌面桥接需在设置中单独开启。' })
   }
 }
 
@@ -1152,10 +1150,10 @@ const host = {
         try {
           const { response } = await dialog.showMessageBox(win, {
             message: provider.model + ' · ' + new URL(provider.chatUrl || provider.responses).host,
-            detail: (strip ? dialogText('Multiple matches remain. Send cropped images of the controls and the candidate details below?', '仍不明确。发送这些控件内部的局部图和候选信息？') : dialogText('Send only the candidate details and hint below?', '只发送以下候选信息和提示？')) +
+            detail: (strip ? '仍不明确。发送这些控件内部的局部图和候选信息？' : '只发送以下候选信息和提示？') +
               '\n' + JSON.stringify(data, null, 1),
             ...(strip && { icon: electron.nativeImage.createFromDataURL(strip) }),
-            buttons: [dialogText('Manual', '手动选择 / Manual'), strip ? dialogText('Send crops', '发送局部图 / Send crops') : dialogText('Text only', '仅发送文字 / Text only')],
+            buttons: ['手动选择 / Manual', strip ? '发送局部图 / Send crops' : '仅发送文字 / Text only'],
             defaultId: 0, cancelId: 0, signal,
           })
           return response === 1
@@ -3218,8 +3216,6 @@ function register() {
       )) throw Error('应用已暂停，请先唤出窗口')
       switch (op) {
         case 'boot':
-          uiLanguage = data === 'zh' || data === 'es' ? data : 'en'
-          tts.setLanguage(uiLanguage)
           trayController?.setLanguage(data)
           if (!speechPrefsInitialized) speechLanguage = data === 'zh' ? 'zh' : 'en'
           return capabilities()
@@ -3362,14 +3358,14 @@ function register() {
                   'RAM ' + ram.toFixed(1) + ' GiB · ' + (unified ? 'Unified' : vram ? 'VRAM ' + vram.toFixed(1) + ' GiB' : 'VRAM ?') +
                     ' · Disk ~' + disk.toFixed(1) + ' GB',
                   'Qwen3-VL 2B / 4B / 8B · ~1.9 / 3.3 / 6.2 GB',
-                  ...(!choices.length ? fittingTiers({ ram, disk }).map(c => c.tag + ' · ' + dialogText(c.use.split(' · ')[0], c.use)) : []),
-                  ...choices.map(c => c.model + ' · ' + dialogText(c.use.split(' · ')[0], c.use) + ' · ' + (c.gpu ? 'GPU' : 'CPU') + ' · ~' + c.gb + ' GB'),
-                  status === 'unavailable' ? dialogText('Start the local service manually.', 'Start the local service manually · 请手动启动本机服务') :
-                    choices.length ? dialogText('The test uses a synthetic toolbar. Downloads require an internet connection.', 'Test a synthetic toolbar only · 仅测试合成工具栏，下载将联网') :
-                      dialogText('Free up memory or disk space, or load a smaller local model.', 'Free memory or disk, or load a small local model · 请释放内存或磁盘，或手动加载小模型'),
+                  ...(!choices.length ? fittingTiers({ ram, disk }).map(c => c.tag + ' · ' + c.use) : []),
+                  ...choices.map(c => c.model + ' · ' + c.use + ' · ' + (c.gpu ? 'GPU' : 'CPU') + ' · ~' + c.gb + ' GB'),
+                  status === 'unavailable' ? 'Start the local service manually · 请手动启动本机服务' :
+                    choices.length ? 'Test a synthetic toolbar only · 仅测试合成工具栏，下载将联网' :
+                      'Free memory or disk, or load a small local model · 请释放内存或磁盘，或手动加载小模型',
                 ]
                 const { response } = await dialog.showMessageBox(win, {
-                  message: data + dialogText(' · Available resources', ' · Available resources / 可用资源'), detail: info.join('\n'),
+                  message: data + ' · Available resources / 可用资源', detail: info.join('\n'),
                   buttons: ['Cancel', ...choices.map(c => (c.download ? 'Download + test ' : 'Test ') + c.model)],
                   defaultId: 0, cancelId: 0, signal,
                 })
@@ -3536,7 +3532,7 @@ function register() {
           if (typeof data === 'string' && /^\s*\/tutorial\b/i.test(data)) {
             const input = data.trim().slice('/tutorial'.length).trim()
             if (!input) {
-              await dialog.showMessageBox(win, { message: dialogText('Use /tutorial browser for Chrome Settings, /tutorial python for VS Code or /tutorial obs for OBS. Enable local OCR and use an English interface.', tutorialHelp) })
+              await dialog.showMessageBox(win, { message: tutorialHelp })
               return
             }
             if (!control || sharedLive || selecting || op === 'liveSubmit') throw Error('请在单次桌面模式中使用教程')
@@ -3717,7 +3713,7 @@ function register() {
               handoff: handoff && {
                 async choose() {
                   const { canceled, filePaths } = await dialog.showOpenDialog(win, {
-                    title: dialogText('Codex · Choose a trusted project', 'Codex · 选择可信项目'), properties: ['openDirectory'],
+                    title: 'Codex · 选择可信项目', properties: ['openDirectory'],
                   })
                   return canceled ? null : realpathSync(filePaths[0])
                 },

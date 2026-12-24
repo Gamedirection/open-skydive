@@ -614,7 +614,7 @@ function render(state) {
     }
     $('status').textContent = prefix + t(state.text)
   } else $('status').textContent = ''
-  $('status').title = t(state.text || '')
+  $('status').title = state.text || ''
   const wtMeta = $('walkthroughMeta')
   if (wtMeta) {
     const wt = state.walkthrough
@@ -1492,7 +1492,7 @@ function openWorkflowEditor(draftResult, isEdit = false) {
   clearWorkflowMessages()
   editingWorkflow = structuredClone(draftResult.workflow)
   $('wfEditorTitle').textContent = t(isEdit ? '编辑工作流' : '保存工作流预览')
-  const warnText = Array.isArray(draftResult.warnings) ? draftResult.warnings.map(t).join(' ') : ''
+  const warnText = Array.isArray(draftResult.warnings) ? draftResult.warnings.join(' ') : ''
   $('wfEditorWarning').hidden = !warnText
   $('wfEditorWarning').textContent = warnText
   $('wfName').value = !isEdit && editingWorkflow.name === '新工作流' ? pick('New workflow', '新工作流', 'Nuevo flujo de trabajo') : editingWorkflow.name || ''
@@ -2156,25 +2156,6 @@ function event(op, data) {
 function fitLaunchPanel() {
   if (document.body.classList.contains('standby') || document.body.classList.contains('trial-floating'))
     call('layout', document.querySelector('.launchPane').offsetHeight + document.querySelector('header').offsetHeight + 2)
-}
-
-const appearance = $('appearance')
-function applyAppearance(value) {
-  appearance.value = value === 'dark' || value === 'light' ? value : 'system'
-  document.documentElement.dataset.appearance = appearance.value
-}
-try {
-  applyAppearance(localStorage.getItem('appearance'))
-} catch {
-  applyAppearance('system')
-}
-appearance.onchange = () => {
-  applyAppearance(appearance.value)
-  try {
-    localStorage.setItem('appearance', appearance.value)
-  } catch {
-    // The offline demo can run with browser storage disabled.
-  }
 }
 
 localize()
@@ -3087,7 +3068,7 @@ function refreshShortcuts() {
   const errEl = $('shortcutError')
   const msg = shortcutErrorText || (st.saveError ? t(st.saveError) : '')
   errEl.hidden = !msg
-  errEl.textContent = t(msg)
+  errEl.textContent = msg
 }
 
 function refreshUpdate(next = updateState) {
@@ -3662,7 +3643,7 @@ if (native) {
         pick('Target found. Scan local models to select.', '定位通过，请检测本机模型后选用。', 'Objetivo encontrado. Buscar modelos.') :
         pick('Target missed', '定位未通过', 'Objetivo no encontrado'))
     } catch (error) {
-      status.textContent = t(error.message)
+      status.textContent = error.message
     } finally {
       delete guide.dataset.busy
       guide.textContent = suggest
@@ -3974,7 +3955,7 @@ if (native) {
         list.append(entry)
       }
     } catch (e) {
-      list.textContent = t(e.message || String(e))
+      list.textContent = e.message || String(e)
     }
   }
   $('doctorBox').ontoggle = () => {
